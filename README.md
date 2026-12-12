@@ -1,10 +1,12 @@
-# InstantGR
+# InstantGR: Profiling and Memory Optimization
 
-InstantGR is a GPU-accelerated global routing tool. 
+A fork of [InstantGR](https://shijulin.github.io/files/1239_Final_Manuscript.pdf) (Shiju Lin et al., ICCAD 2024), a CUDA global router, profiled with Nsight Systems and optimized to remove CPU–GPU unified-memory page thrashing.
 
-Check out the following paper for more details.
+**Result** (RTX 3090): 1.2–1.6× faster end-to-end, 98% less GPU page-fault stall time, same routing quality.
 
-* Shiju Lin, Liang Xiao, Jinwei Liu and Evangeline Young, ["InstantGR: Scalable GPU Parallelization for Global Routing"](https://shijulin.github.io/files/1239_Final_Manuscript.pdf), ACM/IEEE International Conference on Computer-Aided Design (ICCAD), New Jersey, USA, Oct 27–31, 2024.
+- `src/` original code with NVTX ranges · `src_opt/` optimized version (build it the same way as `src/`) · `profile/` Nsight Systems and A/B benchmark scripts
+- Changes in `src_opt/`: GPU-written counters moved to `__device__` memory; read-only `__managed__` globals marked `cudaMemAdvise(ReadMostly)`; route buffer moved to device memory and copied to the host for output
+- Reproduce: `profile/ab.sh src src_opt` (alternating runs, each checked against `profile/golden/`)
 
 ## Compile
 ```bash
