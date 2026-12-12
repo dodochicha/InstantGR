@@ -153,6 +153,7 @@ __global__ void add_all_overflow_cost() {
 }
 
 void report_score() {
+    NVTX_RANGE("report_score");
     printf("\n----------------------------------------------------------------------\n");
     total_overflow_cost = 0;
     for(int i = 0; i < L; i++) layer_overflow_cost[i] = 0;
@@ -173,6 +174,7 @@ void finish_nets(vector<int> &finished_nets) {
 }
 
 void output_nets() {
+    NVTX_RANGE("output_nets");
     auto write_int = [&] (int num) {
         if(num == 0) {
             putc_unlocked('0', out_file);
@@ -453,6 +455,7 @@ __global__ void extract_congestionView_xsum() {
 bool is_of_net_cpu[db::MAX_NET_NUM];
 
 pair<vector<int>, vector<int>> ripup(int of_threshold) {
+    NVTX_RANGE("ripup");
     assert(NET_NUM <= db::MAX_NET_NUM);
     
     cudaMemset(of_edge_sum, 0, sizeof(int) * L * X * Y);

@@ -1,0 +1,17 @@
+# ISPD2024 benchmarks downloaded separately (see README); only the small case is tracked
+benchmarks/*
+!benchmarks/mempool_tile_rank.cap
+!benchmarks/mempool_tile_rank.net
+# built by profile/*.sh, and their logs and traces
+profile/build/
+profile/results/
+# .nsys-rep traces written by profile/nsys.sh
+output/
+
+# local binaries, outputs and notes
+profile/__pycache__/
+run/InstantGR
+run/InstantGR_prof
+run/*.out
+ir/
+command.md

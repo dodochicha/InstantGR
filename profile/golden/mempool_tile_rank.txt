@@ -1,0 +1,5 @@
+# evaluator score of mempool_tile_rank: median of 5 runs, saved 2026-12-11 17:11 from baseline (profile/build/InstantGR_baseline)
+# total cost over those runs: min 13774788.881  max 13774788.881  spread 0.00e+00 of the median
+total_cost 13774788.881
+open_nets 0
+incompleted_nets 0

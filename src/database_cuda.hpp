@@ -800,6 +800,7 @@ void net::generate_detours(bool *congestionView_cpu, float *congestionView_xsum_
 
 
 void build_cuda_database() {
+    NVTX_RANGE("build_cuda_database");
 
 
     const int MAX_LEN_INT = 1700000000, MAX_LEN_DOUBLE = 1700000000;

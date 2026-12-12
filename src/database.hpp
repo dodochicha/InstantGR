@@ -109,6 +109,7 @@ void net::init(int num, vector<vector<int>> &access_points, int xmin, int xmax, 
 
 
 void read(char cap_file_name[], char net_file_name[]) {
+    NVTX_RANGE("db::read");
     double input_start_time = elapsed_time();
 
     for(int i = 0; i < 10; i++) layers[i].name = "metal" + to_string(i + 1);

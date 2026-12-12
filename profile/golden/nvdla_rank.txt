@@ -1,0 +1,5 @@
+# evaluator score of nvdla_rank: median of 3 runs, saved 2026-12-11 17:13 from baseline (profile/build/InstantGR_baseline)
+# total cost over those runs: min 43047002.645  max 43047182.1444  spread 4.17e-06 of the median
+total_cost 43047181.6188
+open_nets 0
+incompleted_nets 0

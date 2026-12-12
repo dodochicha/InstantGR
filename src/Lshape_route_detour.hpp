@@ -310,6 +310,7 @@ void multithreaded_processing(vector<int> &nets2route) {
 
 void Lshape_route_detour_wrap(vector<int> &nets2route)
 {
+    NVTX_RANGE("stage 2: Lshape_route_detour");
     double DAG_start_time = elapsed_time();
     if (nets2route.size() == 0)
     {
@@ -330,9 +331,13 @@ void Lshape_route_detour_wrap(vector<int> &nets2route)
             nets[nets2route[i]].construct_rsmt();
         }
     }
+    NVTX_PUSH("generate_detours (CPU threads)");
     multithreaded_processing(nets2route);
+    NVTX_POP();
     if(LOG) printf("[%5.1f] Generating batches Starts\n", elapsed_time());
+    NVTX_PUSH("generate_batches_rsmt");
     auto batches = generate_batches_rsmt(nets2route, 300000);
+    NVTX_POP();
     if(LOG) printf("[%5.1f] Generating batches Ends\n", elapsed_time());
     int net_cnt_estimate = 0;
     int node_num_max = 0;
@@ -456,6 +461,7 @@ void Lshape_route_detour_wrap(vector<int> &nets2route)
 }
 
 void Lshape_route_detour(vector<int> &nets2route) {
+    NVTX_RANGE("detour batch");
     vector<vector<int>> batches;
     batches.push_back(nets2route);
     vector<int> batch_cnt_sum(batches.size() + 1, 0);

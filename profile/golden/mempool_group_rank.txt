@@ -1,0 +1,5 @@
+# evaluator score of mempool_group_rank: median of 3 runs, saved 2026-12-11 17:33 from baseline (profile/build/InstantGR_baseline)
+# total cost over those runs: min 382642053.228  max 382642108.2394  spread 1.44e-07 of the median
+total_cost 382642055.4538
+open_nets 0
+incompleted_nets 0

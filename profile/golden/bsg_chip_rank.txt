@@ -1,0 +1,5 @@
+# evaluator score of bsg_chip_rank: median of 3 runs, saved 2026-12-11 17:17 from baseline (profile/build/InstantGR_baseline)
+# total cost over those runs: min 109844051.6635  max 109844069.5561  spread 1.63e-07 of the median
+total_cost 109844052.9873
+open_nets 0
+incompleted_nets 0

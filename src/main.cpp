@@ -25,9 +25,11 @@ void route() {
 
     if(nets.size() > 20000000) mode = 1;
 
+    NVTX_PUSH("congestion view");
     graph::extract_congestionView<<<BLOCK_NUM(L * X * Y), THREAD_NUM>>> ();
     graph::extract_congestionView_xsum<<<Y, THREAD_NUM, sizeof(float) * X>>> ();
     graph::extract_congestionView_ysum<<<X, THREAD_NUM, sizeof(float) * Y>>> ();
+    NVTX_POP();
     auto of_nets = graph::ripup(of_threshold);
     graph::finish_nets(of_nets.second);
     thread output_thread2(graph::output_nets);
@@ -60,9 +62,12 @@ int main(int argc, char *argv[]) {
     const int cap_file_idx = 2, net_file_idx = 4, out_file_idx = 6;
     db::read(argv[cap_file_idx], argv[net_file_idx]);
     out_file = fopen(argv[out_file_idx], "w");
+    NVTX_PUSH("readLUT");
     readLUT("POWV9.dat", "POST9.dat");
+    NVTX_POP();
     route();
     fclose(out_file);
     if(LOG) runtime_breakdown();
+    profiling_flush();
     quick_exit(0);
 }

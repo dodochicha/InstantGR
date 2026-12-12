@@ -154,14 +154,17 @@ __global__ void Lshape_route_cuda(int net_cnt, int net_offset, int *node_cnt_sum
 }
 
 void Lshape_route(vector<int> &nets2route) {
+    NVTX_RANGE("stage 1: Lshape_route");
     double Lshape_start_time = elapsed_time();
 
 
     if(LOG) printf("[%5.1f] FLUTE", elapsed_time()); cerr << endl;
+    NVTX_PUSH("FLUTE (RSMT)");
     #pragma omp parallel for num_threads(8)
     for(int i = 0; i < nets2route.size(); i++) {
         nets[nets2route[i]].construct_rsmt();
     }
+    NVTX_POP();
     if(LOG) printf("[%5.1f] FLUTE END", elapsed_time()); cerr << endl;
 
 
@@ -173,7 +176,9 @@ void Lshape_route(vector<int> &nets2route) {
     });
     if(LOG) printf("[%5.1f] SORT END\n", elapsed_time());
     
+    NVTX_PUSH("generate_batches_rsmt");
     auto batches = generate_batches_rsmt(nets2route);
+    NVTX_POP();
     reverse(batches.begin(), batches.end());
 
     vector<int> batch_cnt_sum(batches.size() + 1, 0);
@@ -190,6 +195,7 @@ void Lshape_route(vector<int> &nets2route) {
 
 
     if(LOG) printf("[%5.1f] DFS\n", elapsed_time());
+    NVTX_PUSH("DFS");
     for(int id = 0; id < net_cnt; id++) {
         auto &graph = nets[nets2route[id]].rsmt;
         function<void(int, int, int)> dfs = [&] (int x, int par, int par_node_idx) {
@@ -201,6 +207,7 @@ void Lshape_route(vector<int> &nets2route) {
         dfs(0, -1, -1);
         node_cnt_sum_cpu[id + 1] += node_cnt_sum_cpu[id];
     }
+    NVTX_POP();
     if(LOG) printf("[%5.1f] DFS END\n", elapsed_time());
     int max_num_nodes = 0;
     for(int i = 0; i < batches.size(); i++)
@@ -227,7 +234,9 @@ void Lshape_route(vector<int> &nets2route) {
     print_GPU_memory_usage();
     
     if(LOG) printf("[%5.1f] Lshape_cuda\n", elapsed_time());
+    NVTX_PUSH("GPU batches");
      for(int i = 0; i < batches.size(); i++) {
+        NVTX_RANGE("L-shape batch");
         global_timestamp++;
         graph::update_cost();
         graph::compute_presum<<<all_track_cnt, THREAD_NUM, sizeof(double) * XY>>> ();
@@ -236,6 +245,7 @@ void Lshape_route(vector<int> &nets2route) {
         graph::commit_via_demand<<<BLOCK_NUM(batches[i].size()), THREAD_NUM>>> (batches[i].size(), batch_cnt_sum[i], global_timestamp);
     }
     cudaDeviceSynchronize();
+    NVTX_POP();
     if(LOG) printf("[%5.1f] Lshape_cuda END\n", elapsed_time());
 
     cudaFree(node_cnt_sum);
